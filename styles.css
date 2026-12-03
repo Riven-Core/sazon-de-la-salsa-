@@ -1,4 +1,4 @@
-
+ñ  
 :root {
   --ink: #2b1b13;
   --muted: #806e61;
@@ -1366,34 +1366,28 @@ button:disabled {
   }
 }
 
-/* Botones del encabezado */
-.hero .btn,
-.hero a.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 12px;
-  padding: 12px 20px;
+/* BOTONES DE LA BARRA SUPERIOR */
+
+/* VISÍTANOS */
+.header-actions a.button-outline {
+  background: #e7a83e !important;
+  color: #25170f !important;
+  border: 2px solid #e7a83e !important;
 }
 
-/* Visítanos: tono dorado */
-.hero a[href*="#ubicacion"] {
-  background: #e7a83e;
-  color: #25170f;
-  border: 2px solid #e7a83e;
+/* ADMINISTRACIÓN */
+.header-actions #adminButton,
+.header-actions #authButton {
+  background: #7041a6 !important;
+  color: #ffffff !important;
+  border: 2px solid #7041a6 !important;
 }
 
-/* Administración: tono morado */
-#adminButton {
-  background: #7041a6;
-  color: #ffffff;
-  border: 2px solid #7041a6;
+.header-actions a.button-outline:hover {
+  background: #d49328 !important;
 }
 
-/* Efecto al pasar o tocar */
-.hero a[href*="#ubicacion"]:hover,
-#adminButton:hover {
-  filter: brightness(1.12);
+.header-actions #adminButton:hover,
+.header-actions #authButton:hover {
+  background: #593184 !important;
 }
