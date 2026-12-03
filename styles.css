@@ -1365,29 +1365,3 @@ button:disabled {
     padding: 6px 7px;
   }
 }
-
-/* BOTONES DE LA BARRA SUPERIOR */
-
-/* VISÍTANOS */
-.header-actions a.button-outline {
-  background: #e7a83e !important;
-  color: #25170f !important;
-  border: 2px solid #e7a83e !important;
-}
-
-/* ADMINISTRACIÓN */
-.header-actions #adminButton,
-.header-actions #authButton {
-  background: #7041a6 !important;
-  color: #ffffff !important;
-  border: 2px solid #7041a6 !important;
-}
-
-.header-actions a.button-outline:hover {
-  background: #d49328 !important;
-}
-
-.header-actions #adminButton:hover,
-.header-actions #authButton:hover {
-  background: #593184 !important;
-}
