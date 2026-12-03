@@ -8,7 +8,6 @@
   <meta name="description" content="Sazón de la Salsa, restaurante en La Dorada, Caldas. Lee y comparte reseñas.">
 
   <title>Sazón de la Salsa | Restaurante</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -19,14 +18,14 @@
 </head>
 
 <body>
-
-  <!-- ENCABEZADO -->
+  <!-- ENCABEZADO Y NAVEGACIÓN -->
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Sazón de la Salsa, inicio">
       <img class="brand-logo" src="./assets/logo-sazon-de-la-salsa.webp" alt="Logo de Sazón de la Salsa">
     </a>
 
-    <nav>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
       <a href="#horario">Horario</a>
       <a href="#resenas">Reseñas</a>
       <a href="#ubicacion">Ubicación</a>
@@ -34,6 +33,15 @@
 
     <div class="header-actions">
       <a class="button button-outline small" href="#ubicacion">Visítanos</a>
+
+      <button
+        class="button button-outline small"
+        id="adminButton"
+        type="button"
+        hidden>
+        Administración
+      </button>
+
       <button class="button button-primary small" id="authButton" type="button">
         Iniciar sesión
       </button>
@@ -103,7 +111,7 @@
 
     </section>
 
-    <!-- HORARIO DE ATENCIÓN -->
+    <!-- HORARIO Y ESTADO DEL RESTAURANTE -->
     <section class="hours-section section-wrap" id="horario">
 
       <div class="hours-card">
@@ -119,9 +127,62 @@
           6:00 a. m. – 10:00 p. m.
         </strong>
 
-        <p class="hours-note">
-          Todos los días estamos listos para recibirte.
+        <div class="restaurant-status">
+          <span id="restaurantStatus" class="status-pill is-open">
+            Abierto
+          </span>
+
+          <p id="statusDescription" class="hours-note">
+            Todos los días estamos listos para recibirte.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PANEL DE ADMINISTRACIÓN -->
+    <section class="admin-section section-wrap" id="adminPanel" hidden>
+
+      <div class="admin-card">
+        <p class="eyebrow">ACCESO PRIVADO</p>
+
+        <h2>Panel de <em>administración.</em></h2>
+
+        <p class="admin-description">
+          Desde aquí puedes actualizar el estado del restaurante.
+          Los cambios se reflejarán para todos los visitantes.
         </p>
+
+        <form id="adminStatusForm">
+
+          <label for="adminStatusSelect">
+            Estado del restaurante
+          </label>
+
+          <select id="adminStatusSelect" required>
+            <option value="open">Abierto</option>
+            <option value="closed">Cerrado</option>
+          </select>
+
+          <label for="adminStatusNote">
+            Mensaje para los visitantes
+          </label>
+
+          <textarea
+            id="adminStatusNote"
+            rows="3"
+            maxlength="180"
+            placeholder="Ejemplo: ¡Te esperamos!">
+          </textarea>
+
+          <button
+            class="button button-primary full"
+            id="saveRestaurantStatus"
+            type="submit">
+            Guardar cambios
+          </button>
+
+        </form>
       </div>
 
     </section>
@@ -132,6 +193,7 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">LO QUE CUENTAN</p>
+
           <h2>
             Opiniones de<br>
             <em>nuestros visitantes.</em>
@@ -200,8 +262,7 @@
           class="button button-primary"
           href="https://maps.app.goo.gl/93ercGVqa4qgPSUp8?g_st=ac"
           target="_blank"
-          rel="noopener"
-        >
+          rel="noopener">
           Cómo llegar <span>↗</span>
         </a>
       </div>
@@ -216,6 +277,7 @@
 
         <div class="map-label">
           <span>⌖</span>
+
           <div>
             <strong>Sazón de la Salsa</strong>
             <small>La Dorada, Caldas</small>
@@ -263,6 +325,7 @@
       <div id="authNameField" hidden>
         <label>
           Tu nombre
+
           <input
             id="authName"
             type="text"
@@ -274,6 +337,7 @@
 
       <label>
         Correo electrónico
+
         <input
           id="authEmail"
           type="email"
@@ -284,6 +348,7 @@
 
       <label>
         Contraseña
+
         <input
           id="authPassword"
           type="password"
@@ -304,6 +369,7 @@
 
     <p class="switch-auth">
       <span id="authSwitchText">¿No tienes cuenta?</span>
+
       <button type="button" id="authSwitch">
         Crear cuenta
       </button>
@@ -332,6 +398,7 @@
 
       <label>
         Tu nombre
+
         <input
           id="reviewName"
           autocomplete="name"
@@ -358,6 +425,7 @@
 
       <label>
         Comentario
+
         <textarea
           id="reviewText"
           rows="4"
@@ -388,5 +456,7 @@
   <!-- FIREBASE Y APLICACIÓN -->
   <script type="module" src="./app.js"></script>
 
+</body>
+</html>
 </body>
 </html>
