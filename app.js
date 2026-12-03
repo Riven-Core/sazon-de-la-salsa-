@@ -22,7 +22,10 @@ import {
   setDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// CONFIGURACIÓN FIREBASE
+/* =====================================
+   CONFIGURACIÓN
+===================================== */
+
 const firebaseConfig = {
   apiKey: "AIzaSyAr1deTxa4NuE4-jCVK1_Ca81uIhPeHkhQ",
   authDomain: "sazon-de-la-salsa-33af3.firebaseapp.com",
@@ -32,39 +35,44 @@ const firebaseConfig = {
   appId: "1:4215936259:web:1dea0d8db55219753c8536"
 };
 
-// INICIALIZAR FIREBASE
+const ADMIN_EMAIL = "restrepoayalac@gmail.com";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// ADMINISTRADOR
-const ADMIN_EMAIL = "restrepoayalac@gmail.com";
+/* =====================================
+   ELEMENTOS
+===================================== */
 
-function isAdmin() {
-  return Boolean(
-    currentUser &&
-    currentUser.email &&
-    currentUser.email.toLowerCase() === ADMIN_EMAIL
-  );
-}
-
-// ELEMENTOS
 const $ = selector => document.querySelector(selector);
 
 const authDialog = $("#authDialog");
 const authForm = $("#authForm");
+
 const reviewDialog = $("#reviewDialog");
 const reviewForm = $("#reviewForm");
+
+const authButton = $("#authButton");
+const adminButton = $("#adminButton");
+const adminPanel = $("#adminPanel");
+const adminStatusForm = $("#adminStatusForm");
 
 let currentUser = null;
 let selectedRating = 0;
 let authMode = "login";
 let continueToReview = false;
 
-// AÑO
+/* =====================================
+   INICIO
+===================================== */
+
 $("#year").textContent = new Date().getFullYear();
 
-// ESCAPAR TEXTO HTML
+/* =====================================
+   UTILIDADES
+===================================== */
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -75,9 +83,15 @@ function escapeHtml(value) {
   })[character]);
 }
 
-// NOTIFICACIONES
+function isAdmin(user = currentUser) {
+  return user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+
 function showToast(message) {
   const toast = $("#toast");
+
+  if (!toast) return;
+
   toast.textContent = message;
   toast.classList.add("show");
 
@@ -86,24 +100,50 @@ function showToast(message) {
   }, 3000);
 }
 
-// ERRORES DE FIREBASE
 function getErrorMessage(error) {
+  console.error("Firebase:", error);
+
   const messages = {
-    "auth/email-already-in-use": "Este correo ya tiene una cuenta.",
-    "auth/invalid-email": "El correo electrónico no es válido.",
-    "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
-    "auth/invalid-credential": "Correo o contraseña incorrectos.",
-    "auth/user-not-found": "No encontramos una cuenta con ese correo.",
-    "auth/wrong-password": "La contraseña es incorrecta.",
-    "auth/too-many-requests": "Demasiados intentos. Inténtalo más tarde.",
-    "permission-denied": "No tienes permiso para realizar esta acción.",
-    "unavailable": "No hay conexión con Firebase. Inténtalo nuevamente."
+    "auth/email-already-in-use":
+      "Este correo ya tiene una cuenta.",
+
+    "auth/invalid-email":
+      "El correo electrónico no es válido.",
+
+    "auth/weak-password":
+      "La contraseña debe tener al menos 6 caracteres.",
+
+    "auth/invalid-credential":
+      "Correo o contraseña incorrectos.",
+
+    "auth/user-not-found":
+      "No encontramos una cuenta con ese correo.",
+
+    "auth/wrong-password":
+      "La contraseña es incorrecta.",
+
+    "auth/too-many-requests":
+      "Demasiados intentos. Inténtalo más tarde.",
+
+    "permission-denied":
+      "Firebase rechazó la operación por falta de permisos.",
+
+    "unavailable":
+      "No hay conexión con Firebase.",
+
+    "failed-precondition":
+      "Firebase necesita revisar la configuración de esta consulta."
   };
 
-  return messages[error.code] || "Ocurrió un error. Inténtalo nuevamente.";
+  return messages[error.code] ||
+    error.message ||
+    "Ocurrió un error inesperado.";
 }
 
-// CAMBIAR ENTRE REGISTRO E INICIO DE SESIÓN
+/* =====================================
+   AUTENTICACIÓN
+===================================== */
+
 function setAuthMode(mode) {
   authMode = mode;
 
@@ -137,19 +177,39 @@ function setAuthMode(mode) {
     : "Crear cuenta";
 
   $("#authMessage").textContent = "";
+
   authForm.reset();
 }
 
 function openAuth() {
   setAuthMode("login");
-  authDialog.showModal();
+
+  if (!authDialog.open) {
+    authDialog.showModal();
+  }
 }
 
 $("#authSwitch").addEventListener("click", () => {
   setAuthMode(authMode === "login" ? "register" : "login");
 });
 
-// INICIAR SESIÓN O REGISTRARSE
+authButton.addEventListener("click", async () => {
+  if (currentUser) {
+    try {
+      await signOut(auth);
+      showToast("Sesión cerrada correctamente.");
+    } catch (error) {
+      showToast(getErrorMessage(error));
+    }
+  } else {
+    openAuth();
+  }
+});
+
+/* =====================================
+   REGISTRO E INICIO DE SESIÓN
+===================================== */
+
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -165,8 +225,8 @@ authForm.addEventListener("submit", async event => {
 
   try {
     if (authMode === "register") {
-      if (name.length < 2) {
-        throw new Error("Escribe un nombre de al menos 2 caracteres.");
+      if (name.length < 2 || name.length > 35) {
+        throw new Error("Escribe un nombre de 2 a 35 caracteres.");
       }
 
       const result = await createUserWithEmailAndPassword(
@@ -182,7 +242,12 @@ authForm.addEventListener("submit", async event => {
       showToast("¡Tu cuenta fue creada correctamente!");
 
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
       showToast("¡Bienvenido a Sazón de la Salsa!");
     }
 
@@ -203,48 +268,150 @@ authForm.addEventListener("submit", async event => {
   }
 });
 
-// ESTADO DE LA CUENTA
+/* =====================================
+   ESTADO DE SESIÓN Y ADMINISTRADOR
+===================================== */
+
 onAuthStateChanged(auth, user => {
   currentUser = user;
 
-  const button = $("#authButton");
-  const adminButton = $("#adminButton");
-  const adminPanel = $("#adminPanel");
+  const admin = isAdmin(user);
+
+  authButton.textContent = user
+    ? "Cerrar sesión"
+    : "Iniciar sesión";
+
+  // El panel y el botón solo aparecen para el administrador.
+  adminButton.hidden = !admin;
+  adminPanel.hidden = !admin;
 
   if (user) {
-    button.textContent = "Cerrar sesión";
     $("#reviewName").value = user.displayName || "";
   } else {
-    button.textContent = "Iniciar sesión";
     $("#reviewName").value = "";
   }
-
-  const administrator = isAdmin();
-
-  if (adminButton) {
-    adminButton.hidden = !administrator;
-  }
-
-  if (adminPanel) {
-    adminPanel.hidden = !administrator;
-  }
 });
 
-// BOTÓN DE CUENTA
-$("#authButton").addEventListener("click", async () => {
-  if (currentUser) {
-    try {
-      await signOut(auth);
-      showToast("Sesión cerrada correctamente.");
-    } catch (error) {
-      showToast(getErrorMessage(error));
+/* =====================================
+   ABRIR PANEL ADMINISTRATIVO
+===================================== */
+
+adminButton.addEventListener("click", () => {
+  if (!isAdmin()) {
+    showToast("No tienes autorización.");
+    adminButton.hidden = true;
+    adminPanel.hidden = true;
+    return;
+  }
+
+  adminPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+});
+
+/* =====================================
+   ESTADO DEL RESTAURANTE
+===================================== */
+
+const restaurantRef = doc(db, "settings", "restaurant");
+
+function renderRestaurantStatus(data) {
+  const status = $("#restaurantStatus");
+  const description = $("#statusDescription");
+
+  if (!status || !description) return;
+
+  const open = data.status === "open";
+
+  status.textContent = open ? "Abierto" : "Cerrado";
+
+  status.classList.toggle("is-open", open);
+  status.classList.toggle("is-closed", !open);
+
+  description.textContent = data.note ||
+    (open
+      ? "Todos los días estamos listos para recibirte."
+      : "En este momento estamos cerrados.");
+}
+
+onSnapshot(restaurantRef, snapshot => {
+  if (snapshot.exists()) {
+    const data = snapshot.data();
+
+    renderRestaurantStatus(data);
+
+    // Sincronizar el formulario administrativo.
+    if (isAdmin()) {
+      $("#adminStatusSelect").value = data.status || "open";
+      $("#adminStatusNote").value = data.note || "";
     }
+
   } else {
-    openAuth();
+    renderRestaurantStatus({
+      status: "open",
+      note: "Todos los días estamos listos para recibirte."
+    });
+  }
+
+}, error => {
+  console.error("Error leyendo estado:", error);
+
+  $("#restaurantStatus").textContent = "No disponible";
+  $("#statusDescription").textContent =
+    "No pudimos consultar el estado del restaurante.";
+});
+
+/* =====================================
+   GUARDAR ESTADO DEL RESTAURANTE
+===================================== */
+
+adminStatusForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!isAdmin()) {
+    showToast("No tienes permiso para modificar el estado.");
+    return;
+  }
+
+  const status = $("#adminStatusSelect").value;
+  const note = $("#adminStatusNote").value.trim();
+
+  const saveButton = $("#saveRestaurantStatus");
+
+  if (!["open", "closed"].includes(status)) {
+    showToast("Selecciona un estado válido.");
+    return;
+  }
+
+  if (note.length > 180) {
+    showToast("El mensaje no puede superar 180 caracteres.");
+    return;
+  }
+
+  saveButton.disabled = true;
+
+  try {
+    await setDoc(restaurantRef, {
+      status,
+      note,
+      updatedAt: serverTimestamp()
+    });
+
+    showToast("¡Estado del restaurante actualizado!");
+
+  } catch (error) {
+    showToast(getErrorMessage(error));
+
+  } finally {
+    saveButton.disabled = false;
   }
 });
 
-// ABRIR FORMULARIO DE RESEÑA
+/* =====================================
+   ABRIR FORMULARIO DE RESEÑAS
+===================================== */
+
 function openReview() {
   if (!currentUser) {
     continueToReview = true;
@@ -268,7 +435,10 @@ function openReview() {
 $("#heroWrite").addEventListener("click", openReview);
 $("#writeReview").addEventListener("click", openReview);
 
-// SELECCIÓN DE ESTRELLAS
+/* =====================================
+   SELECCIÓN DE ESTRELLAS
+===================================== */
+
 document.querySelectorAll("#starPicker button").forEach(button => {
   button.addEventListener("click", () => {
     selectedRating = Number(button.dataset.rating);
@@ -282,7 +452,10 @@ document.querySelectorAll("#starPicker button").forEach(button => {
   });
 });
 
-// PUBLICAR RESEÑA
+/* =====================================
+   PUBLICAR RESEÑA
+===================================== */
+
 reviewForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -301,18 +474,21 @@ reviewForm.addEventListener("submit", async event => {
 
   message.textContent = "";
 
-  if (name.length < 2) {
-    message.textContent = "Tu cuenta necesita un nombre válido.";
+  if (name.length < 2 || name.length > 35) {
+    message.textContent =
+      "Tu cuenta necesita un nombre válido.";
     return;
   }
 
   if (!selectedRating) {
-    message.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+    message.textContent =
+      "Selecciona una calificación de 1 a 5 estrellas.";
     return;
   }
 
-  if (comment.length < 8) {
-    message.textContent = "Escribe un comentario de al menos 8 caracteres.";
+  if (comment.length < 8 || comment.length > 700) {
+    message.textContent =
+      "Escribe un comentario de 8 a 700 caracteres.";
     return;
   }
 
@@ -322,7 +498,7 @@ reviewForm.addEventListener("submit", async event => {
     await addDoc(collection(db, "reviews"), {
       authorUid: currentUser.uid,
       authorName: name,
-      comment: comment,
+      comment,
       rating: selectedRating,
       createdAt: serverTimestamp()
     });
@@ -338,125 +514,9 @@ reviewForm.addEventListener("submit", async event => {
   }
 });
 
-// ======================================
-// ESTADO DEL RESTAURANTE
-// ======================================
-
-const restaurantRef = doc(db, "settings", "restaurant");
-
-function renderRestaurantStatus(status, note = "") {
-  const statusElement = $("#restaurantStatus");
-  const descriptionElement = $("#statusDescription");
-
-  if (!statusElement || !descriptionElement) return;
-
-  const isOpen = status === "open";
-
-  statusElement.textContent = isOpen ? "ABIERTO" : "CERRADO";
-
-  statusElement.classList.toggle("is-open", isOpen);
-  statusElement.classList.toggle("is-closed", !isOpen);
-
-  descriptionElement.textContent = note ||
-    (isOpen
-      ? "¡Estamos listos para recibirte!"
-      : "En este momento estamos cerrados.");
-}
-
-// ESCUCHAR ESTADO EN TIEMPO REAL
-onSnapshot(restaurantRef, snapshot => {
-  if (!snapshot.exists()) {
-    renderRestaurantStatus(
-      "open",
-      "Consulta nuestro horario habitual de atención."
-    );
-    return;
-  }
-
-  const data = snapshot.data();
-
-  renderRestaurantStatus(
-    data.status === "closed" ? "closed" : "open",
-    data.note || ""
-  );
-
-  const select = $("#adminStatusSelect");
-  const noteInput = $("#adminStatusNote");
-
-  if (select && document.activeElement !== select) {
-    select.value = data.status === "closed" ? "closed" : "open";
-  }
-
-  if (noteInput && document.activeElement !== noteInput) {
-    noteInput.value = data.note || "";
-  }
-
-}, error => {
-  console.error("Error leyendo el estado del restaurante:", error);
-
-  renderRestaurantStatus(
-    "open",
-    "No pudimos consultar el estado actualizado."
-  );
-});
-
-// BOTÓN PARA IR AL PANEL
-const adminButton = $("#adminButton");
-
-if (adminButton) {
-  adminButton.addEventListener("click", () => {
-    if (!isAdmin()) return;
-
-    $("#adminPanel").scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-  });
-}
-
-// GUARDAR ESTADO DEL RESTAURANTE
-const adminStatusForm = $("#adminStatusForm");
-
-if (adminStatusForm) {
-  adminStatusForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (!isAdmin()) {
-      showToast("No tienes permisos de administrador.");
-      return;
-    }
-
-    const status = $("#adminStatusSelect").value;
-    const note = $("#adminStatusNote").value.trim();
-
-    const saveButton = $("#saveRestaurantStatus");
-
-    saveButton.disabled = true;
-
-    try {
-      await setDoc(restaurantRef, {
-        status,
-        note,
-        updatedAt: serverTimestamp()
-      }, {
-        merge: true
-      });
-
-      showToast("¡Estado del restaurante actualizado!");
-
-    } catch (error) {
-      console.error("Error guardando el estado:", error);
-      showToast(getErrorMessage(error));
-
-    } finally {
-      saveButton.disabled = false;
-    }
-  });
-}
-
-// ======================================
-// MOSTRAR RESEÑAS
-// ======================================
+/* =====================================
+   MOSTRAR RESEÑAS
+===================================== */
 
 function renderReviews(reviews) {
   const list = $("#reviewsList");
@@ -482,7 +542,7 @@ function renderReviews(reviews) {
   }
 
   const average = reviews.reduce(
-    (sum, review) => sum + review.rating,
+    (sum, review) => sum + Number(review.rating || 0),
     0
   ) / count;
 
@@ -494,7 +554,10 @@ function renderReviews(reviews) {
     "★".repeat(rounded) + "☆".repeat(5 - rounded);
 
   list.innerHTML = reviews.map(review => {
-    const rating = Math.max(1, Math.min(5, Number(review.rating) || 0));
+    const rating = Math.max(
+      1,
+      Math.min(5, Number(review.rating) || 0)
+    );
 
     const date = review.createdAt?.toDate
       ? review.createdAt.toDate().toLocaleDateString("es-CO", {
@@ -522,7 +585,10 @@ function renderReviews(reviews) {
   }).join("");
 }
 
-// ESCUCHAR CAMBIOS DE FIRESTORE
+/* =====================================
+   ESCUCHAR RESEÑAS EN FIRESTORE
+===================================== */
+
 const reviewsQuery = query(
   collection(db, "reviews"),
   orderBy("createdAt", "desc")
@@ -539,30 +605,29 @@ onSnapshot(reviewsQuery, snapshot => {
 }, error => {
   console.error("Error cargando reseñas:", error);
 
-  $("#reviewCount").textContent = "No se pudieron cargar las reseñas";
+  $("#reviewCount").textContent =
+    "No se pudieron cargar las reseñas";
 
   $("#reviewsList").innerHTML = `
     <div class="empty-state">
       <div class="empty-icon">!</div>
       <h3>No pudimos cargar las opiniones</h3>
-      <p>Comprueba tu conexión e inténtalo nuevamente.</p>
+      <p>${escapeHtml(getErrorMessage(error))}</p>
     </div>
   `;
 });
 
-// SERVICE WORKER
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(error => {
-      console.warn("Service Worker no disponible:", error);
-    });
-  });
-}
-r && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(error => {
-      console.warn("Service Worker no disponible:", error);
-    });
-  });
-}
+/* =====================================
+   SERVICE WORKER
+===================================== */
 
+if (
+  "serviceWorker" in navigator &&
+  location.protocol.startsWith("http")
+) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.warn("Service Worker no disponible:", error);
+    });
+  });
+}
