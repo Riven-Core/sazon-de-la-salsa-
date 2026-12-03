@@ -1029,3 +1029,339 @@ button:disabled {
     padding: 35px 18px;
   }
 }
+
+
+/* =========================================
+   SAZÓN DE LA SALSA
+   ACTUALIZACIÓN: NAVEGACIÓN Y ADMINISTRACIÓN
+========================================= */
+
+/* NAVEGACIÓN RESPONSIVE */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.topbar nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.topbar nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.topbar nav a:hover {
+  color: var(--orange);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-actions button,
+.header-actions a {
+  white-space: nowrap;
+}
+
+/* ESTADO DEL RESTAURANTE */
+
+.restaurant-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 17px;
+  border-radius: 50px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.status-pill::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-pill.is-open {
+  color: #315f38;
+  background: #e5f3e4;
+}
+
+.status-pill.is-closed {
+  color: #9b3e30;
+  background: #f9e5df;
+}
+
+.hours-note {
+  max-width: 360px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* PANEL DE ADMINISTRACIÓN */
+
+.admin-section {
+  padding-top: 30px;
+  padding-bottom: 55px;
+}
+
+.admin-section[hidden] {
+  display: none !important;
+}
+
+.admin-card {
+  width: min(100%, 650px);
+  margin: 0 auto;
+  padding: clamp(22px, 5vw, 42px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(43, 27, 19, 0.07);
+}
+
+.admin-card h2 {
+  margin: 8px 0 12px;
+  color: var(--ink);
+  font-family: "Playfair Display", serif;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.admin-card h2 em {
+  color: var(--orange);
+}
+
+.admin-description {
+  margin-bottom: 26px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.admin-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-card label {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.admin-card select,
+.admin-card textarea {
+  width: 100%;
+  padding: 13px 14px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-card select:focus,
+.admin-card textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(198, 93, 50, 0.12);
+}
+
+.admin-card textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.button.full {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ANIMACIONES */
+
+@keyframes sazonFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sazonFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes sazonPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(88, 102, 74, 0.2);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgba(88, 102, 74, 0);
+  }
+}
+
+.hero-copy {
+  animation: sazonFadeUp 0.7s ease both;
+}
+
+.hero-art {
+  animation: sazonFadeUp 0.9s ease both;
+}
+
+.floating-star {
+  animation: sazonFloat 3s ease-in-out infinite;
+}
+
+.status-pill.is-open::before {
+  animation: sazonPulse 2s ease-in-out infinite;
+}
+
+.admin-card,
+.hours-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-card:hover,
+.hours-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 38px rgba(43, 27, 19, 0.1);
+}
+
+.button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.reviews-grid > * {
+  animation: sazonFadeUp 0.45s ease both;
+}
+
+/* ACCESIBILIDAD: REDUCIR MOVIMIENTO */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* MÓVILES Y TABLETS */
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .topbar nav {
+    display: flex !important;
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 0 3px;
+    scrollbar-width: none;
+  }
+
+  .topbar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar nav a {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    padding: 7px 9px;
+    border-radius: 20px;
+    background: var(--cream);
+  }
+
+  .header-actions {
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .header-actions .small {
+    padding: 9px 11px;
+    font-size: 0.75rem;
+  }
+
+  .admin-card {
+    padding: 23px 18px;
+  }
+
+  .admin-section {
+    padding-top: 15px;
+    padding-bottom: 35px;
+  }
+
+  .restaurant-status {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .topbar {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .header-actions .small {
+    padding: 8px 9px;
+    font-size: 0.7rem;
+  }
+
+  .topbar nav a {
+    font-size: 0.72rem;
+    padding: 6px 7px;
+  }
+}
