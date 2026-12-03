@@ -1365,3 +1365,35 @@ button:disabled {
     padding: 6px 7px;
   }
 }
+
+/* Botones del encabezado */
+.hero .btn,
+.hero a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+}
+
+/* Visítanos: tono dorado */
+.hero a[href*="#ubicacion"] {
+  background: #e7a83e;
+  color: #25170f;
+  border: 2px solid #e7a83e;
+}
+
+/* Administración: tono morado */
+#adminButton {
+  background: #7041a6;
+  color: #ffffff;
+  border: 2px solid #7041a6;
+}
+
+/* Efecto al pasar o tocar */
+.hero a[href*="#ubicacion"]:hover,
+#adminButton:hover {
+  filter: brightness(1.12);
+}
