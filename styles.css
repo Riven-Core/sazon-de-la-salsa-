@@ -880,3 +880,77 @@ button:disabled {
   }
 }
 
+
+/* HORARIO DE ATENCIÓN */
+
+.hours-section {
+  padding-top: 65px;
+  padding-bottom: 65px;
+  background: #fffdf9;
+}
+
+.hours-card {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 42px 25px;
+  text-align: center;
+  background: #fbf5ec;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #57331a0b;
+}
+
+.hours-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0dfc9;
+  color: var(--orange);
+  font-size: 30px;
+}
+
+.hours-card .eyebrow {
+  margin-bottom: 12px;
+}
+
+.hours-card h2 {
+  font: 800 clamp(34px, 4vw, 45px)/1.1 "Playfair Display", serif;
+  margin: 0 0 22px;
+}
+
+.hours-card h2 em {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.hours-days {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 9px;
+}
+
+.hours-time {
+  display: block;
+  color: var(--green);
+  font: 700 clamp(23px, 4vw, 30px) "Playfair Display", serif;
+}
+
+.hours-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 17px 0 0;
+  line-height: 1.6;
+}
+
+@media(max-width:760px) {
+  .hours-section {
+    padding: 50px 20px;
+  }
+
+  .hours-card {
+    padding: 35px 18px;
+  }
+}
