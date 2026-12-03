@@ -717,6 +717,92 @@ onSnapshot(reviewsQuery, snapshot => {
   }
 });
 
+
+/* =====================================
+   AVISO DE INSTALACIÓN
+===================================== */
+
+let deferredInstallPrompt = null;
+
+const installNotice = $("#installNotice");
+const installNowButton = $("#installNowButton");
+const closeInstallNotice = $("#closeInstallNotice");
+
+const INSTALL_NOTICE_KEY = "sazon_install_notice_closed_v1";
+
+function isAppInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+
+function hideInstallNotice(saveChoice = false) {
+  if (installNotice) installNotice.hidden = true;
+
+  if (saveChoice) {
+    try {
+      localStorage.setItem(INSTALL_NOTICE_KEY, "yes");
+    } catch (error) {
+      console.warn("No se pudo guardar la preferencia.");
+    }
+  }
+}
+
+function showInstallNotice() {
+  if (!installNotice || isAppInstalled()) return;
+
+  try {
+    if (localStorage.getItem(INSTALL_NOTICE_KEY) === "yes") return;
+  } catch (error) {
+    console.warn("No se pudo consultar la preferencia.");
+  }
+
+  setTimeout(() => {
+    if (!isAppInstalled()) {
+      installNotice.hidden = false;
+    }
+  }, 5000);
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  if (installNowButton) {
+    installNowButton.hidden = false;
+  }
+});
+
+if (installNowButton) {
+  installNowButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+
+    await promptEvent.prompt();
+
+    const choice = await promptEvent.userChoice;
+
+    if (choice.outcome === "accepted") {
+      hideInstallNotice(true);
+    }
+  });
+}
+
+if (closeInstallNotice) {
+  closeInstallNotice.addEventListener("click", () => {
+    hideInstallNotice(true);
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  hideInstallNotice(true);
+  deferredInstallPrompt = null;
+});
+
+showInstallNotice();
+
+
 /* =====================================
    SERVICE WORKER
 ===================================== */
