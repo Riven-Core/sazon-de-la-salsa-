@@ -1,0 +1,15 @@
+{
+  "name": "Sazón de la Salsa",
+  "short_name": "Sazón Salsa",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6efe4",
+  "theme_color": "#25170f",
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
