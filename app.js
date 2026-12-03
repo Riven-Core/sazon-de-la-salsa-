@@ -17,7 +17,9 @@ import {
   onSnapshot,
   query,
   orderBy,
-  serverTimestamp
+  serverTimestamp,
+  doc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // CONFIGURACIÓN FIREBASE
@@ -35,8 +37,19 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// ADMINISTRADOR
+const ADMIN_EMAIL = "restrepoayalac@gmail.com";
+
+function isAdmin() {
+  return Boolean(
+    currentUser &&
+    currentUser.email &&
+    currentUser.email.toLowerCase() === ADMIN_EMAIL
+  );
+}
+
 // ELEMENTOS
-const $ = (selector) => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 
 const authDialog = $("#authDialog");
 const authForm = $("#authForm");
@@ -167,9 +180,9 @@ authForm.addEventListener("submit", async event => {
       });
 
       showToast("¡Tu cuenta fue creada correctamente!");
+
     } else {
       await signInWithEmailAndPassword(auth, email, password);
-
       showToast("¡Bienvenido a Sazón de la Salsa!");
     }
 
@@ -195,6 +208,8 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
 
   const button = $("#authButton");
+  const adminButton = $("#adminButton");
+  const adminPanel = $("#adminPanel");
 
   if (user) {
     button.textContent = "Cerrar sesión";
@@ -202,6 +217,16 @@ onAuthStateChanged(auth, user => {
   } else {
     button.textContent = "Iniciar sesión";
     $("#reviewName").value = "";
+  }
+
+  const administrator = isAdmin();
+
+  if (adminButton) {
+    adminButton.hidden = !administrator;
+  }
+
+  if (adminPanel) {
+    adminPanel.hidden = !administrator;
   }
 });
 
@@ -313,7 +338,126 @@ reviewForm.addEventListener("submit", async event => {
   }
 });
 
-// MOSTRAR RESEÑAS EN TIEMPO REAL
+// ======================================
+// ESTADO DEL RESTAURANTE
+// ======================================
+
+const restaurantRef = doc(db, "settings", "restaurant");
+
+function renderRestaurantStatus(status, note = "") {
+  const statusElement = $("#restaurantStatus");
+  const descriptionElement = $("#statusDescription");
+
+  if (!statusElement || !descriptionElement) return;
+
+  const isOpen = status === "open";
+
+  statusElement.textContent = isOpen ? "ABIERTO" : "CERRADO";
+
+  statusElement.classList.toggle("is-open", isOpen);
+  statusElement.classList.toggle("is-closed", !isOpen);
+
+  descriptionElement.textContent = note ||
+    (isOpen
+      ? "¡Estamos listos para recibirte!"
+      : "En este momento estamos cerrados.");
+}
+
+// ESCUCHAR ESTADO EN TIEMPO REAL
+onSnapshot(restaurantRef, snapshot => {
+  if (!snapshot.exists()) {
+    renderRestaurantStatus(
+      "open",
+      "Consulta nuestro horario habitual de atención."
+    );
+    return;
+  }
+
+  const data = snapshot.data();
+
+  renderRestaurantStatus(
+    data.status === "closed" ? "closed" : "open",
+    data.note || ""
+  );
+
+  const select = $("#adminStatusSelect");
+  const noteInput = $("#adminStatusNote");
+
+  if (select && document.activeElement !== select) {
+    select.value = data.status === "closed" ? "closed" : "open";
+  }
+
+  if (noteInput && document.activeElement !== noteInput) {
+    noteInput.value = data.note || "";
+  }
+
+}, error => {
+  console.error("Error leyendo el estado del restaurante:", error);
+
+  renderRestaurantStatus(
+    "open",
+    "No pudimos consultar el estado actualizado."
+  );
+});
+
+// BOTÓN PARA IR AL PANEL
+const adminButton = $("#adminButton");
+
+if (adminButton) {
+  adminButton.addEventListener("click", () => {
+    if (!isAdmin()) return;
+
+    $("#adminPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  });
+}
+
+// GUARDAR ESTADO DEL RESTAURANTE
+const adminStatusForm = $("#adminStatusForm");
+
+if (adminStatusForm) {
+  adminStatusForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!isAdmin()) {
+      showToast("No tienes permisos de administrador.");
+      return;
+    }
+
+    const status = $("#adminStatusSelect").value;
+    const note = $("#adminStatusNote").value.trim();
+
+    const saveButton = $("#saveRestaurantStatus");
+
+    saveButton.disabled = true;
+
+    try {
+      await setDoc(restaurantRef, {
+        status,
+        note,
+        updatedAt: serverTimestamp()
+      }, {
+        merge: true
+      });
+
+      showToast("¡Estado del restaurante actualizado!");
+
+    } catch (error) {
+      console.error("Error guardando el estado:", error);
+      showToast(getErrorMessage(error));
+
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+}
+
+// ======================================
+// MOSTRAR RESEÑAS
+// ======================================
+
 function renderReviews(reviews) {
   const list = $("#reviewsList");
   const count = reviews.length;
@@ -408,6 +552,13 @@ onSnapshot(reviewsQuery, snapshot => {
 
 // SERVICE WORKER
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.warn("Service Worker no disponible:", error);
+    });
+  });
+}
+r && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(error => {
       console.warn("Service Worker no disponible:", error);
