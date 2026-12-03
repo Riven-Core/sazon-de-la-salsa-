@@ -1,0 +1,368 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25170f">
+  <meta name="description" content="Sazón de la Salsa, restaurante en La Dorada, Caldas. Lee y comparte reseñas.">
+
+  <title>Sazón de la Salsa | Reseñas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+</head>
+
+<body>
+
+  <!-- ENCABEZADO -->
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Sazón de la Salsa, inicio">
+      <img class="brand-logo" src="./assets/logo-sazon-de-la-salsa.webp" alt="Logo de Sazón de la Salsa">
+    </a>
+
+    <nav>
+      <a href="#resenas">Reseñas</a>
+      <a href="#ubicacion">Ubicación</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="button button-outline small" href="#ubicacion">Visítanos</a>
+      <button class="button button-primary small" id="authButton" type="button">
+        Iniciar sesión
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- PORTADA -->
+    <section class="hero" id="inicio">
+
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span></span> RESTAURANTE · LA DORADA, CALDAS
+        </p>
+
+        <h1>
+          Un buen sabor<br>
+          también se <em>recuerda.</em>
+        </h1>
+
+        <p class="hero-text">
+          Bienvenido a Sazón de la Salsa. Este es un espacio para conocer
+          las experiencias de nuestros visitantes y compartir la tuya.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button-primary" href="#resenas">
+            Leer reseñas <span>→</span>
+          </a>
+
+          <button class="button button-light" id="heroWrite" type="button">
+            Dejar una reseña
+          </button>
+        </div>
+
+        <div class="hero-note">
+          <span class="note-stars">★★★★★</span>
+          Las experiencias de nuestros clientes
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="Ilustración decorativa de restaurante">
+        <div class="sun"></div>
+
+        <div class="arch">
+          <div class="arch-inner">
+            <div class="table-line"></div>
+            <div class="plant plant-one">✦</div>
+            <div class="plant plant-two">✧</div>
+
+            <div class="plate">
+              <div class="plate-inner"></div>
+            </div>
+
+            <div class="glass"></div>
+          </div>
+        </div>
+
+        <div class="art-caption">
+          <span>HECHO CON</span>
+          <strong>calidez y sabor</strong>
+        </div>
+
+        <div class="floating-star">✳</div>
+      </div>
+
+    </section>
+
+    <!-- RESEÑAS -->
+    <section class="review-section section-wrap" id="resenas">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LO QUE CUENTAN</p>
+          <h2>
+            Opiniones de<br>
+            <em>nuestros visitantes.</em>
+          </h2>
+        </div>
+
+        <button class="button button-primary" id="writeReview" type="button">
+          ＋ Escribir reseña
+        </button>
+      </div>
+
+      <div class="rating-overview">
+        <div class="rating-score">
+          <strong id="averageRating">—</strong>
+
+          <div>
+            <div class="stars" id="averageStars">☆☆☆☆☆</div>
+            <small id="reviewCount">Cargando reseñas...</small>
+          </div>
+        </div>
+
+        <p>
+          Tu opinión ayuda a otros visitantes y nos permite seguir mejorando.
+        </p>
+      </div>
+
+      <div class="reviews-grid" id="reviewsList">
+        <div class="empty-state">
+          <div class="empty-icon">✳</div>
+          <h3>Las primeras opiniones están por llegar</h3>
+          <p>Comparte tu experiencia y aparecerá aquí.</p>
+        </div>
+      </div>
+
+      <p class="demo-note" id="connectionNote">
+        Las opiniones de nuestros clientes son públicas.
+      </p>
+
+    </section>
+
+    <!-- UBICACIÓN -->
+    <section class="location-section" id="ubicacion">
+
+      <div class="location-copy">
+        <p class="eyebrow">ENCUÉNTRANOS</p>
+
+        <h2>
+          Estamos en<br>
+          <em>La Dorada.</em>
+        </h2>
+
+        <p>
+          Será un gusto recibirte en Sazón de la Salsa.
+        </p>
+
+        <div class="address-line">
+          <span class="pin">⌖</span>
+
+          <div>
+            <strong>Cl. 14 #4-36</strong>
+            <small>La Dorada, Caldas, Colombia</small>
+          </div>
+        </div>
+
+        <a
+          class="button button-primary"
+          href="https://maps.app.goo.gl/93ercGVqa4qgPSUp8?g_st=ac"
+          target="_blank"
+          rel="noopener"
+        >
+          Cómo llegar <span>↗</span>
+        </a>
+      </div>
+
+      <div class="map-frame">
+        <iframe
+          title="Mapa de Sazón de la Salsa"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=Cl.%2014%20%234-36%2C%20La%20Dorada%2C%20Caldas%2C%20Colombia&output=embed">
+        </iframe>
+
+        <div class="map-label">
+          <span>⌖</span>
+          <div>
+            <strong>Sazón de la Salsa</strong>
+            <small>La Dorada, Caldas</small>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer>
+    <a class="brand footer-brand" href="#inicio">
+      <img
+        class="brand-logo footer-logo"
+        src="./assets/logo-sazon-de-la-salsa.webp"
+        alt="Logo de Sazón de la Salsa">
+    </a>
+
+    <p>Un espacio para compartir experiencias.</p>
+
+    <small>
+      © <span id="year"></span> Sazón de la Salsa
+    </small>
+  </footer>
+
+  <!-- REGISTRO E INICIO DE SESIÓN -->
+  <dialog id="authDialog" class="modal">
+
+    <form method="dialog" class="modal-close">
+      <button aria-label="Cerrar">×</button>
+    </form>
+
+    <p class="eyebrow">SAZÓN DE LA SALSA</p>
+
+    <h2 id="authTitle">Iniciar sesión</h2>
+
+    <p class="modal-subtitle" id="authSubtitle">
+      Ingresa para compartir tu experiencia.
+    </p>
+
+    <form id="authForm">
+
+      <div id="authNameField" hidden>
+        <label>
+          Tu nombre
+          <input
+            id="authName"
+            type="text"
+            maxlength="35"
+            autocomplete="name"
+            placeholder="Tu nombre">
+        </label>
+      </div>
+
+      <label>
+        Correo electrónico
+        <input
+          id="authEmail"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="correo@ejemplo.com">
+      </label>
+
+      <label>
+        Contraseña
+        <input
+          id="authPassword"
+          type="password"
+          minlength="6"
+          autocomplete="current-password"
+          required
+          placeholder="Mínimo 6 caracteres">
+      </label>
+
+      <button
+        class="button button-primary full"
+        id="authSubmit"
+        type="submit">
+        Iniciar sesión
+      </button>
+
+    </form>
+
+    <p class="switch-auth">
+      <span id="authSwitchText">¿No tienes cuenta?</span>
+      <button type="button" id="authSwitch">
+        Crear cuenta
+      </button>
+    </p>
+
+    <p class="form-message" id="authMessage" role="status"></p>
+
+  </dialog>
+
+  <!-- PUBLICAR RESEÑA -->
+  <dialog id="reviewDialog" class="modal">
+
+    <form method="dialog" class="modal-close">
+      <button aria-label="Cerrar">×</button>
+    </form>
+
+    <p class="eyebrow">COMPARTE TU EXPERIENCIA</p>
+
+    <h2>Deja tu reseña</h2>
+
+    <p class="modal-subtitle">
+      Comparte tu experiencia con Sazón de la Salsa.
+    </p>
+
+    <form id="reviewForm">
+
+      <label>
+        Tu nombre
+        <input
+          id="reviewName"
+          autocomplete="name"
+          maxlength="35"
+          placeholder="Tu nombre"
+          required>
+      </label>
+
+      <label>Tu calificación</label>
+
+      <div
+        class="star-picker"
+        id="starPicker"
+        role="radiogroup"
+        aria-label="Calificación de una a cinco estrellas">
+
+        <button type="button" data-rating="1" aria-label="1 estrella">★</button>
+        <button type="button" data-rating="2" aria-label="2 estrellas">★</button>
+        <button type="button" data-rating="3" aria-label="3 estrellas">★</button>
+        <button type="button" data-rating="4" aria-label="4 estrellas">★</button>
+        <button type="button" data-rating="5" aria-label="5 estrellas">★</button>
+
+      </div>
+
+      <label>
+        Comentario
+        <textarea
+          id="reviewText"
+          rows="4"
+          maxlength="700"
+          placeholder="Cuéntanos cómo fue tu experiencia..."
+          required></textarea>
+      </label>
+
+      <p class="form-hint">
+        Tu reseña será visible para todos los visitantes.
+      </p>
+
+      <button
+        class="button button-primary full"
+        type="submit">
+        Publicar reseña
+      </button>
+
+    </form>
+
+    <p class="form-message" id="reviewMessage" role="status"></p>
+
+  </dialog>
+
+  <!-- NOTIFICACIÓN -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- FIREBASE Y APLICACIÓN -->
+  <script type="module" src="./app.js"></script>
+
+</body>
+</html>
