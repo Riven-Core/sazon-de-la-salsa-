@@ -23,7 +23,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 /* =====================================
-   CONFIGURACIÓN
+   CONFIGURACIÓN FIREBASE
 ===================================== */
 
 const firebaseConfig = {
@@ -41,40 +41,27 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* =====================================
-   ELEMENTOS
-===================================== */
-
-const $ = selector => document.querySelector(selector);
-
-const authDialog = $("#authDialog");
-const authForm = $("#authForm");
-
-const reviewDialog = $("#reviewDialog");
-const reviewForm = $("#reviewForm");
-
-const authButton = $("#authButton");
-const adminButton = $("#adminButton");
-const adminPanel = $("#adminPanel");
-const adminStatusForm = $("#adminStatusForm");
-
-let currentUser = null;
-let selectedRating = 0;
-let authMode = "login";
-let continueToReview = false;
-
-/* =====================================
-   INICIO
-===================================== */
-
-$("#year").textContent = new Date().getFullYear();
+console.info("Firebase inicializado correctamente.");
 
 /* =====================================
    UTILIDADES
 ===================================== */
 
+const $ = selector => document.querySelector(selector);
+
+function listen(selector, event, callback) {
+  const element = $(selector);
+
+  if (!element) {
+    console.warn(`No se encontró el elemento: ${selector}`);
+    return;
+  }
+
+  element.addEventListener(event, callback);
+}
+
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -89,7 +76,6 @@ function isAdmin(user = currentUser) {
 
 function showToast(message) {
   const toast = $("#toast");
-
   if (!toast) return;
 
   toast.textContent = message;
@@ -101,7 +87,9 @@ function showToast(message) {
 }
 
 function getErrorMessage(error) {
-  console.error("Firebase:", error);
+  console.error("Error:", error);
+
+  const code = error?.code || "";
 
   const messages = {
     "auth/email-already-in-use":
@@ -128,16 +116,38 @@ function getErrorMessage(error) {
     "permission-denied":
       "Firebase rechazó la operación por falta de permisos.",
 
+    "firestore/permission-denied":
+      "Firebase rechazó la operación por falta de permisos.",
+
     "unavailable":
-      "No hay conexión con Firebase.",
+      "No hay conexión disponible con Firebase.",
 
     "failed-precondition":
-      "Firebase necesita revisar la configuración de esta consulta."
+      "La consulta necesita revisar la configuración de Firestore."
   };
 
-  return messages[error.code] ||
-    error.message ||
-    "Ocurrió un error inesperado.";
+  return messages[code] || error?.message || "Ocurrió un error inesperado.";
+}
+
+/* =====================================
+   VARIABLES
+===================================== */
+
+let currentUser = null;
+let selectedRating = 0;
+let authMode = "login";
+let continueToReview = false;
+
+const restaurantRef = doc(db, "settings", "restaurant");
+
+/* =====================================
+   INICIO
+===================================== */
+
+const yearElement = $("#year");
+
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
 }
 
 /* =====================================
@@ -149,51 +159,76 @@ function setAuthMode(mode) {
 
   const registering = mode === "register";
 
-  $("#authTitle").textContent = registering
-    ? "Crear cuenta"
-    : "Iniciar sesión";
+  const title = $("#authTitle");
+  const subtitle = $("#authSubtitle");
+  const nameField = $("#authNameField");
+  const nameInput = $("#authName");
+  const passwordInput = $("#authPassword");
+  const submitButton = $("#authSubmit");
+  const switchText = $("#authSwitchText");
+  const switchButton = $("#authSwitch");
+  const message = $("#authMessage");
 
-  $("#authSubtitle").textContent = registering
-    ? "Regístrate para compartir tu experiencia."
-    : "Ingresa para compartir tu experiencia.";
+  if (title) {
+    title.textContent = registering ? "Crear cuenta" : "Iniciar sesión";
+  }
 
-  $("#authNameField").hidden = !registering;
-  $("#authName").required = registering;
+  if (subtitle) {
+    subtitle.textContent = registering
+      ? "Regístrate para compartir tu experiencia."
+      : "Ingresa para compartir tu experiencia.";
+  }
 
-  $("#authPassword").autocomplete = registering
-    ? "new-password"
-    : "current-password";
+  if (nameField) nameField.hidden = !registering;
+  if (nameInput) nameInput.required = registering;
 
-  $("#authSubmit").textContent = registering
-    ? "Crear cuenta"
-    : "Iniciar sesión";
+  if (passwordInput) {
+    passwordInput.autocomplete = registering
+      ? "new-password"
+      : "current-password";
+  }
 
-  $("#authSwitchText").textContent = registering
-    ? "¿Ya tienes cuenta?"
-    : "¿No tienes cuenta?";
+  if (submitButton) {
+    submitButton.textContent = registering
+      ? "Crear cuenta"
+      : "Iniciar sesión";
+  }
 
-  $("#authSwitch").textContent = registering
-    ? "Iniciar sesión"
-    : "Crear cuenta";
+  if (switchText) {
+    switchText.textContent = registering
+      ? "¿Ya tienes cuenta?"
+      : "¿No tienes cuenta?";
+  }
 
-  $("#authMessage").textContent = "";
+  if (switchButton) {
+    switchButton.textContent = registering
+      ? "Iniciar sesión"
+      : "Crear cuenta";
+  }
 
-  authForm.reset();
+  if (message) message.textContent = "";
+
+  $("#authForm")?.reset();
 }
 
 function openAuth() {
+  const dialog = $("#authDialog");
+
+  if (!dialog) {
+    showToast("No se encontró el formulario de acceso.");
+    return;
+  }
+
   setAuthMode("login");
 
-  if (!authDialog.open) {
-    authDialog.showModal();
-  }
+  if (!dialog.open) dialog.showModal();
 }
 
-$("#authSwitch").addEventListener("click", () => {
+listen("#authSwitch", "click", () => {
   setAuthMode(authMode === "login" ? "register" : "login");
 });
 
-authButton.addEventListener("click", async () => {
+listen("#authButton", "click", async () => {
   if (currentUser) {
     try {
       await signOut(auth);
@@ -210,18 +245,18 @@ authButton.addEventListener("click", async () => {
    REGISTRO E INICIO DE SESIÓN
 ===================================== */
 
-authForm.addEventListener("submit", async event => {
+listen("#authForm", "submit", async event => {
   event.preventDefault();
 
-  const email = $("#authEmail").value.trim();
-  const password = $("#authPassword").value;
-  const name = $("#authName").value.trim();
+  const email = $("#authEmail")?.value.trim() || "";
+  const password = $("#authPassword")?.value || "";
+  const name = $("#authName")?.value.trim() || "";
 
   const submitButton = $("#authSubmit");
   const message = $("#authMessage");
 
-  message.textContent = "";
-  submitButton.disabled = true;
+  if (message) message.textContent = "";
+  if (submitButton) submitButton.disabled = true;
 
   try {
     if (authMode === "register") {
@@ -251,7 +286,7 @@ authForm.addEventListener("submit", async event => {
       showToast("¡Bienvenido a Sazón de la Salsa!");
     }
 
-    authDialog.close();
+    $("#authDialog")?.close();
 
     if (continueToReview) {
       continueToReview = false;
@@ -259,80 +294,97 @@ authForm.addEventListener("submit", async event => {
     }
 
   } catch (error) {
-    message.textContent = error.message.startsWith("Escribe un nombre")
-      ? error.message
-      : getErrorMessage(error);
+    if (message) {
+      message.textContent = error.message.startsWith("Escribe un nombre")
+        ? error.message
+        : getErrorMessage(error);
+    } else {
+      showToast(getErrorMessage(error));
+    }
 
   } finally {
-    submitButton.disabled = false;
+    if (submitButton) submitButton.disabled = false;
   }
 });
 
 /* =====================================
-   ESTADO DE SESIÓN Y ADMINISTRADOR
+   ESTADO DE SESIÓN
 ===================================== */
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
 
   const admin = isAdmin(user);
+  const authButton = $("#authButton");
+  const adminButton = $("#adminButton");
+  const adminPanel = $("#adminPanel");
+  const reviewName = $("#reviewName");
 
-  authButton.textContent = user
-    ? "Cerrar sesión"
-    : "Iniciar sesión";
-
-  // El panel y el botón solo aparecen para el administrador.
-  adminButton.hidden = !admin;
-  adminPanel.hidden = !admin;
-
-  if (user) {
-    $("#reviewName").value = user.displayName || "";
-  } else {
-    $("#reviewName").value = "";
+  if (authButton) {
+    authButton.textContent = user ? "Cerrar sesión" : "Iniciar sesión";
   }
+
+  if (adminButton) adminButton.hidden = !admin;
+  if (adminPanel) adminPanel.hidden = !admin;
+
+  if (reviewName) {
+    reviewName.value = user?.displayName || "";
+  }
+
+  console.info(
+    "Sesión actualizada:",
+    user ? user.email : "Sin sesión",
+    "| Administrador:",
+    admin
+  );
+
+}, error => {
+  console.error("Error de autenticación:", error);
+  showToast(getErrorMessage(error));
 });
 
 /* =====================================
-   ABRIR PANEL ADMINISTRATIVO
+   PANEL ADMINISTRATIVO
 ===================================== */
 
-adminButton.addEventListener("click", () => {
+listen("#adminButton", "click", () => {
   if (!isAdmin()) {
     showToast("No tienes autorización.");
-    adminButton.hidden = true;
-    adminPanel.hidden = true;
     return;
   }
 
-  adminPanel.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+  const panel = $("#adminPanel");
+
+  if (panel) {
+    panel.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
 });
 
 /* =====================================
    ESTADO DEL RESTAURANTE
 ===================================== */
 
-const restaurantRef = doc(db, "settings", "restaurant");
-
 function renderRestaurantStatus(data) {
-  const status = $("#restaurantStatus");
+  const statusElement = $("#restaurantStatus");
   const description = $("#statusDescription");
 
-  if (!status || !description) return;
+  if (!statusElement || !description) return;
 
   const open = data.status === "open";
 
-  status.textContent = open ? "Abierto" : "Cerrado";
+  statusElement.textContent = open ? "Abierto" : "Cerrado";
 
-  status.classList.toggle("is-open", open);
-  status.classList.toggle("is-closed", !open);
+  statusElement.classList.toggle("is-open", open);
+  statusElement.classList.toggle("is-closed", !open);
 
-  description.textContent = data.note ||
-    (open
+  description.textContent = data.note || (
+    open
       ? "Todos los días estamos listos para recibirte."
-      : "En este momento estamos cerrados.");
+      : "En este momento estamos cerrados."
+  );
 }
 
 onSnapshot(restaurantRef, snapshot => {
@@ -341,10 +393,12 @@ onSnapshot(restaurantRef, snapshot => {
 
     renderRestaurantStatus(data);
 
-    // Sincronizar el formulario administrativo.
     if (isAdmin()) {
-      $("#adminStatusSelect").value = data.status || "open";
-      $("#adminStatusNote").value = data.note || "";
+      const select = $("#adminStatusSelect");
+      const note = $("#adminStatusNote");
+
+      if (select) select.value = data.status || "open";
+      if (note) note.value = data.note || "";
     }
 
   } else {
@@ -354,19 +408,27 @@ onSnapshot(restaurantRef, snapshot => {
     });
   }
 
-}, error => {
-  console.error("Error leyendo estado:", error);
+  console.info("Estado del restaurante sincronizado.");
 
-  $("#restaurantStatus").textContent = "No disponible";
-  $("#statusDescription").textContent =
-    "No pudimos consultar el estado del restaurante.";
+}, error => {
+  console.error("Error leyendo estado del restaurante:", error);
+
+  const status = $("#restaurantStatus");
+  const description = $("#statusDescription");
+
+  if (status) status.textContent = "No disponible";
+
+  if (description) {
+    description.textContent =
+      "No pudimos consultar el estado del restaurante.";
+  }
 });
 
 /* =====================================
-   GUARDAR ESTADO DEL RESTAURANTE
+   GUARDAR ESTADO
 ===================================== */
 
-adminStatusForm.addEventListener("submit", async event => {
+listen("#adminStatusForm", "submit", async event => {
   event.preventDefault();
 
   if (!isAdmin()) {
@@ -374,9 +436,8 @@ adminStatusForm.addEventListener("submit", async event => {
     return;
   }
 
-  const status = $("#adminStatusSelect").value;
-  const note = $("#adminStatusNote").value.trim();
-
+  const status = $("#adminStatusSelect")?.value;
+  const note = $("#adminStatusNote")?.value.trim() || "";
   const saveButton = $("#saveRestaurantStatus");
 
   if (!["open", "closed"].includes(status)) {
@@ -389,7 +450,7 @@ adminStatusForm.addEventListener("submit", async event => {
     return;
   }
 
-  saveButton.disabled = true;
+  if (saveButton) saveButton.disabled = true;
 
   try {
     await setDoc(restaurantRef, {
@@ -404,39 +465,50 @@ adminStatusForm.addEventListener("submit", async event => {
     showToast(getErrorMessage(error));
 
   } finally {
-    saveButton.disabled = false;
+    if (saveButton) saveButton.disabled = false;
   }
 });
 
 /* =====================================
-   ABRIR FORMULARIO DE RESEÑAS
+   FORMULARIO DE RESEÑAS
 ===================================== */
 
 function openReview() {
+  const dialog = $("#reviewDialog");
+  const form = $("#reviewForm");
+
+  if (!dialog || !form) {
+    showToast("No se encontró el formulario de reseñas.");
+    return;
+  }
+
   if (!currentUser) {
     continueToReview = true;
     openAuth();
     return;
   }
 
-  reviewForm.reset();
+  form.reset();
   selectedRating = 0;
 
-  $("#reviewName").value = currentUser.displayName || "";
-  $("#reviewMessage").textContent = "";
+  const name = $("#reviewName");
+  const message = $("#reviewMessage");
+
+  if (name) name.value = currentUser.displayName || "";
+  if (message) message.textContent = "";
 
   document.querySelectorAll("#starPicker button").forEach(button => {
     button.classList.remove("active");
   });
 
-  reviewDialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 
-$("#heroWrite").addEventListener("click", openReview);
-$("#writeReview").addEventListener("click", openReview);
+listen("#heroWrite", "click", openReview);
+listen("#writeReview", "click", openReview);
 
 /* =====================================
-   SELECCIÓN DE ESTRELLAS
+   ESTRELLAS
 ===================================== */
 
 document.querySelectorAll("#starPicker button").forEach(button => {
@@ -456,43 +528,46 @@ document.querySelectorAll("#starPicker button").forEach(button => {
    PUBLICAR RESEÑA
 ===================================== */
 
-reviewForm.addEventListener("submit", async event => {
+listen("#reviewForm", "submit", async event => {
   event.preventDefault();
 
   if (!currentUser) {
-    reviewDialog.close();
+    $("#reviewDialog")?.close();
     continueToReview = true;
     openAuth();
     return;
   }
 
   const name = currentUser.displayName || "";
-  const comment = $("#reviewText").value.trim();
+  const comment = $("#reviewText")?.value.trim() || "";
 
   const message = $("#reviewMessage");
-  const submitButton = reviewForm.querySelector('button[type="submit"]');
+  const submitButton = $("#reviewForm")?.querySelector(
+    'button[type="submit"]'
+  );
 
-  message.textContent = "";
+  if (message) message.textContent = "";
 
   if (name.length < 2 || name.length > 35) {
-    message.textContent =
-      "Tu cuenta necesita un nombre válido.";
+    if (message) message.textContent = "Tu cuenta necesita un nombre válido.";
     return;
   }
 
   if (!selectedRating) {
-    message.textContent =
-      "Selecciona una calificación de 1 a 5 estrellas.";
+    if (message) {
+      message.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+    }
     return;
   }
 
   if (comment.length < 8 || comment.length > 700) {
-    message.textContent =
-      "Escribe un comentario de 8 a 700 caracteres.";
+    if (message) {
+      message.textContent = "Escribe un comentario de 8 a 700 caracteres.";
+    }
     return;
   }
 
-  submitButton.disabled = true;
+  if (submitButton) submitButton.disabled = true;
 
   try {
     await addDoc(collection(db, "reviews"), {
@@ -503,14 +578,18 @@ reviewForm.addEventListener("submit", async event => {
       createdAt: serverTimestamp()
     });
 
-    reviewDialog.close();
+    $("#reviewDialog")?.close();
     showToast("¡Gracias por compartir tu opinión!");
 
   } catch (error) {
-    message.textContent = getErrorMessage(error);
+    if (message) {
+      message.textContent = getErrorMessage(error);
+    } else {
+      showToast(getErrorMessage(error));
+    }
 
   } finally {
-    submitButton.disabled = false;
+    if (submitButton) submitButton.disabled = false;
   }
 });
 
@@ -520,15 +599,23 @@ reviewForm.addEventListener("submit", async event => {
 
 function renderReviews(reviews) {
   const list = $("#reviewsList");
+  const countElement = $("#reviewCount");
+  const averageElement = $("#averageRating");
+  const starsElement = $("#averageStars");
+
+  if (!list) return;
+
   const count = reviews.length;
 
-  $("#reviewCount").textContent = count === 1
-    ? "1 reseña pública"
-    : `${count} reseñas públicas`;
+  if (countElement) {
+    countElement.textContent = count === 1
+      ? "1 reseña pública"
+      : `${count} reseñas públicas`;
+  }
 
   if (!count) {
-    $("#averageRating").textContent = "—";
-    $("#averageStars").textContent = "☆☆☆☆☆";
+    if (averageElement) averageElement.textContent = "—";
+    if (starsElement) starsElement.textContent = "☆☆☆☆☆";
 
     list.innerHTML = `
       <div class="empty-state">
@@ -546,16 +633,18 @@ function renderReviews(reviews) {
     0
   ) / count;
 
-  $("#averageRating").textContent = average.toFixed(1);
+  if (averageElement) averageElement.textContent = average.toFixed(1);
 
   const rounded = Math.round(average);
 
-  $("#averageStars").textContent =
-    "★".repeat(rounded) + "☆".repeat(5 - rounded);
+  if (starsElement) {
+    starsElement.textContent =
+      "★".repeat(rounded) + "☆".repeat(5 - rounded);
+  }
 
   list.innerHTML = reviews.map(review => {
     const rating = Math.max(
-      1,
+      0,
       Math.min(5, Number(review.rating) || 0)
     );
 
@@ -586,7 +675,7 @@ function renderReviews(reviews) {
 }
 
 /* =====================================
-   ESCUCHAR RESEÑAS EN FIRESTORE
+   CONEXIÓN DE RESEÑAS
 ===================================== */
 
 const reviewsQuery = query(
@@ -602,19 +691,30 @@ onSnapshot(reviewsQuery, snapshot => {
 
   renderReviews(reviews);
 
+  console.info(
+    "Reseñas sincronizadas correctamente:",
+    snapshot.size
+  );
+
 }, error => {
   console.error("Error cargando reseñas:", error);
 
-  $("#reviewCount").textContent =
-    "No se pudieron cargar las reseñas";
+  const count = $("#reviewCount");
+  const list = $("#reviewsList");
 
-  $("#reviewsList").innerHTML = `
-    <div class="empty-state">
-      <div class="empty-icon">!</div>
-      <h3>No pudimos cargar las opiniones</h3>
-      <p>${escapeHtml(getErrorMessage(error))}</p>
-    </div>
-  `;
+  if (count) {
+    count.textContent = "No se pudieron cargar las reseñas";
+  }
+
+  if (list) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">!</div>
+        <h3>No pudimos cargar las opiniones</h3>
+        <p>${escapeHtml(getErrorMessage(error))}</p>
+      </div>
+    `;
+  }
 });
 
 /* =====================================
@@ -626,8 +726,15 @@ if (
   location.protocol.startsWith("http")
 ) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(error => {
-      console.warn("Service Worker no disponible:", error);
-    });
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => {
+        console.info("Service Worker registrado.");
+      })
+      .catch(error => {
+        console.warn("Service Worker no disponible:", error);
+      });
   });
 }
+
+console.info("Aplicación Sazón de la Salsa iniciada.");
+      
