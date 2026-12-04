@@ -718,6 +718,7 @@ onSnapshot(reviewsQuery, snapshot => {
 });
 
 
+
 /* =====================================
    AVISO DE INSTALACIÓN
 ===================================== */
@@ -728,33 +729,19 @@ const installNotice = $("#installNotice");
 const installNowButton = $("#installNowButton");
 const closeInstallNotice = $("#closeInstallNotice");
 
-const INSTALL_NOTICE_KEY = "sazon_install_notice_closed_v1";
-
 function isAppInstalled() {
   return window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 }
 
-function hideInstallNotice(saveChoice = false) {
-  if (installNotice) installNotice.hidden = true;
-
-  if (saveChoice) {
-    try {
-      localStorage.setItem(INSTALL_NOTICE_KEY, "yes");
-    } catch (error) {
-      console.warn("No se pudo guardar la preferencia.");
-    }
+function hideInstallNotice() {
+  if (installNotice) {
+    installNotice.hidden = true;
   }
 }
 
 function showInstallNotice() {
   if (!installNotice || isAppInstalled()) return;
-
-  try {
-    if (localStorage.getItem(INSTALL_NOTICE_KEY) === "yes") return;
-  } catch (error) {
-    console.warn("No se pudo consultar la preferencia.");
-  }
 
   setTimeout(() => {
     if (!isAppInstalled()) {
@@ -763,6 +750,24 @@ function showInstallNotice() {
   }, 5000);
 }
 
+/* Expandir instrucciones al tocar el aviso */
+if (installNotice) {
+  installNotice.addEventListener("click", event => {
+    if (event.target.closest("button")) return;
+
+    installNotice.classList.toggle("expanded");
+  });
+}
+
+/* Cerrar aviso */
+if (closeInstallNotice) {
+  closeInstallNotice.addEventListener("click", event => {
+    event.stopPropagation();
+    hideInstallNotice();
+  });
+}
+
+/* Instalación de la aplicación */
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -784,24 +789,17 @@ if (installNowButton) {
     const choice = await promptEvent.userChoice;
 
     if (choice.outcome === "accepted") {
-      hideInstallNotice(true);
+      hideInstallNotice();
     }
   });
 }
 
-if (closeInstallNotice) {
-  closeInstallNotice.addEventListener("click", () => {
-    hideInstallNotice(true);
-  });
-}
-
 window.addEventListener("appinstalled", () => {
-  hideInstallNotice(true);
+  hideInstallNotice();
   deferredInstallPrompt = null;
 });
 
 showInstallNotice();
-
 
 /* =====================================
    SERVICE WORKER
